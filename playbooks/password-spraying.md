@@ -41,7 +41,7 @@ flowchart TD
 2. Pick one or a few common passwords (e.g. `Winter2026!`, `Company123`).
 3. Try that **single** password across **all** accounts, slowly — then wait and rotate to the next password.
  
-**Tools:** `crackmapexec`, `kerbrute`, `hydra` — *(swap in the exact tool/command you used in the lab).*
+**Tools:** `netexec` (nxc) — *what I used in this lab*; alternatives: `crackmapexec`, `kerbrute`, `hydra`.
  
 ## 🤔 Why it works
 Classic brute force hammers **one account with many passwords** → lockout triggers fast. Spraying flips it: **one password across many accounts** stays under the per-account lockout threshold, so it's quiet and slips past basic monitoring.
@@ -65,9 +65,9 @@ Classic brute force hammers **one account with many passwords** → lockout trig
  
 ## 🧪 Lab notes
 Reproduced in my home SOC lab (AD: `DC01` domain controller + `WS01` workstation, domain `corp.lab`, lab-net `192.168.56.0/24`; Wazuh + Sysmon; Kali attacker):
-- **Setup:** `<how you configured it>`
-- **Command run:** `<your exact spray command>`
-- **What showed up:** flood of 4625 from Kali's IP across multiple accounts; my correlation rule fired after 5 failures in 120 s.
+- **Setup:** created a handful of domain accounts on DC01 (`administrator`, `jan.kowalski`, `svc_sql`, `admin.test`, `anna.nowak`, `piotr.zielinski`), one of them with a weak shared password (`Password123`). Built a `users.txt` list mixing real and non-existent names, so the logs show both "bad password" and "unknown user" failures.
+- **Command run:** `nxc smb 192.168.56.10 -u /tmp/users.txt -p 'Password123' --continue-on-success`
+- **What showed up:** flood of 4625 from Kali's IP across multiple accounts; one `[+]` hit on `jan.kowalski` (followed by a 4624). My correlation rule `100105` fired after 5 distinct-account failures in 120 s.
 - **Screenshot(s):** `img/password-spraying-alert.png`
  
 ## 📚 References
